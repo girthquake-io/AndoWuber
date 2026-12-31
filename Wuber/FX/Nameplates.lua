@@ -628,18 +628,8 @@ end
 ---------------------------------------------------------------------------
 
 local CROWN_ICON = "|TInterface\\AddOns\\Wuber\\Media\\fx\\crown:16:16:0:0:512:256:2:62:2:62|t"
-local CROWN_ICON_GOLD = "|TInterface\\AddOns\\Wuber\\Media\\fx\\crown_gold:16:16:0:0:512:256:2:62:2:62|t"
 
 local function badgeIcon(id, key)
-	if id and type(W.VigGold) == "function" and W.VigGold(key) == true and W.FX and type(W.FX.BADGE_IDS) == "table" then
-		for i, bid in ipairs(W.FX.BADGE_IDS) do
-			if bid == id then
-				local n = i - 1
-				return ("|TInterface\\AddOns\\Wuber\\Media\\fx\\marks_gold:14:14:0:0:512:128:%d:%d:2:62|t "):format(
-					n * 64 + 2, n * 64 + 62)
-			end
-		end
-	end
 	local first = W.FX and W.FX.BadgeFirst and W.FX.BadgeFirst(id)
 	if not first then return "" end
 	local col, row = first % 8, math.floor(first / 8)
@@ -656,7 +646,7 @@ local function topTitleIcon(id, key)
 	local cell = (sh and sh.cell) or 64
 	local cols = (sh and sh.cols) or math.floor(w / cell)
 	local col, row = first % cols, math.floor(first / cols)
-	local file = type(W.VigGold) == "function" and W.VigGold(key) == true and "title_emblems_top_gold" or "title_emblems_top"
+	local file = "title_emblems_top"
 	return ("|TInterface\\AddOns\\Wuber\\Media\\fx\\%s:14:14:0:0:%d:%d:%d:%d:%d:%d|t "):format(
 		file, w, h, col * cell + 2, col * cell + cell - 2, row * cell + 2, row * cell + cell - 2)
 end
@@ -664,10 +654,8 @@ end
 local PIN_ICON = "|TInterface\\AddOns\\Wuber\\Media\\pin:14:14|t"
 
 local function lineFor(key)
-	local isVig = type(W.IsVig) == "function" and W.IsVig(key) == true
-	local vigSub = isVig and ("\n" .. W.Theme.Code(Tint.amber) .. CROWN_ICON_GOLD .. " " .. W.L["Very Important Geezer"] .. "|r") or ""
 	if W.IsCreator(key) then
-		return CROWN_ICON .. " " .. W.L["Wuber founder"] .. vigSub, W.Theme.RGB(Tint.gold)
+		return CROWN_ICON .. " " .. W.L["Wuber founder"], W.Theme.RGB(Tint.gold)
 	end
 	-- a Pioneer's line (under the driver's, when he drives)
 	local pioneer = pioneerOf(key)
@@ -677,11 +665,7 @@ local function lineFor(key)
 	if not d then
 		if pio then
 			local r, g, b = W.Theme.RGB(pioTint)
-			return PIN_ICON .. " " .. pio.tip .. vigSub, r, g, b
-		end
-		if isVig then
-			local r, g, b = W.Theme.RGB(Tint.amber)
-			return CROWN_ICON_GOLD .. " " .. W.L["Very Important Geezer"], r, g, b
+			return PIN_ICON .. " " .. pio.tip, r, g, b
 		end
 		return nil
 	end
@@ -694,7 +678,6 @@ local function lineFor(key)
 		text = text .. " · " .. W.Lf("to %s", dest)
 	end
 	if pio then text = text .. "\n" .. W.Theme.Code(pioTint) .. pio.tip .. "|r" end
-	if isVig then text = text .. vigSub end
 	local rode = W.RodeWith(key)
 	if rode == 1 then
 		text = text .. "\n" .. W.L["You rode with them once"] -- Tooltip line (GameTooltip:AddLine)
@@ -1026,10 +1009,6 @@ local function beamGoldFor(riderKey, casterKey)
 		if k then
 			local okC, c = pcall(W.IsCreator, k)
 			if okC and c == true then return true end
-			if type(W.IsVig) == "function" then
-				local okV, v = pcall(W.IsVig, k)
-				if okV and v == true then return true end
-			end
 		end
 	end
 	return false
@@ -2962,7 +2941,6 @@ function XM.isWuber(key)
 	if not key then return false end
 	if W.IsCreator(key) then return true end
 	if pioneerOf(key) then return true end
-	if type(W.IsVig) == "function" and W.IsVig(key) == true then return true end
 	if driverFor(key) ~= nil then return true end
 	if Worn.marked(key) == true then return true end
 	if W.modules and W.modules["Net.Base"] then

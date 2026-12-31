@@ -669,7 +669,7 @@ function Mod.facts(d)
 	local crew = e.crew and e.crew < 3 and fresh(e, t, K.CREW_KEEP) and e.crew or nil
 	-- (a title that is by now the name of somebody else who counts is not shown: Net.Beacons posesAs)
 	local titled = W.Key(e.service)
-	local poses = titled and titled ~= d.key and (W.drivers[titled] ~= nil or W.IsFounder(titled) or W.IsVig(titled))
+	local poses = titled and titled ~= d.key and W.drivers[titled] ~= nil
 	return e.rank, crew, e.badge, not poses and e.service or nil
 end
 

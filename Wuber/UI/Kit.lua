@@ -246,7 +246,6 @@ local function driverView(d)
 	local queue = N(d.queue)
 	if queue then queue = clamp(math.floor(queue), 0, 40) end
 	local creator = type(W.IsCreator) == "function" and call(W.IsCreator, key) == true
-	local vig = type(W.IsVig) == "function" and call(W.IsVig, key) == true
 	-- 2.4: the driver's verified summons (D field 22), 1..99999 or nil
 	if rank and (rank < 1 or rank > 99999) then rank = nil end
 	return {
@@ -254,7 +253,7 @@ local function driverView(d)
 		price = math.max(0, N(d.price) or 0), service = service, searched = searched, state = state,
 		team = team, seats = N(d.seats), heard = N(d.heard), mapID = N(d.mapID), x = x, y = y,
 		ahead = N(d.ahead), -- (3.0.0) riders before you with an open driver, 1 or 2 (D field 28)
-		badge = badge, queue = queue, creator = creator, vig = vig, raw = d,
+		badge = badge, queue = queue, creator = creator, raw = d,
 		rank = rank and math.floor(rank) or nil,
 		onCall = W.Plain(d.onCall) == true or nil,
 		wuberHour = W.Plain(d.wuberHour) == true or nil,

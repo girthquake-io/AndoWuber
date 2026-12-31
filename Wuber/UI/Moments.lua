@@ -217,7 +217,7 @@ local function medalInto(out, id, ids)
 	for _, other in ipairs(type(ids) == "table" and ids or {}) do
 		if other ~= id and not tostring(other):match("^tier") then others = others + 1 end
 	end
-	out.tile, out.icon, out.gold = UI.MilestoneTile(id, true), UI.MilestoneIcon(id, m), mine("VigGold")
+	out.tile, out.icon, out.gold = UI.MilestoneTile(id, true), UI.MilestoneIcon(id, m), false
 	if level then
 		out.tile, out.icon = out.icon, nil -- (a level: its medal is the whole picture)
 		local name = type(W.TierName) == "function" and S(call(W.TierName, level)) or W.L["New"]

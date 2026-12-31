@@ -2,8 +2,8 @@
 -- Purpose: identity and constants (W.VERSION, PREFIX, CHANNEL, CREATOR), rulesets and seed drivers (the
 --   W.SEEDS block tools/build-seeds.js rewrites), secret-value guards (W.Plain/Str/Num), saved-settings
 --   defaults and W.InitDB / W.Char.
--- API: W.ADDON, Wuber, W.VERSION, W.PREFIX, W.CHANNEL, W.PROTO, W.CREATOR, W.IsCreator, W.IsFounder, W.IsVig, W.VigGold,
---   W.CheckVigCode, W.VigSpelling, W.VigProof, W.UnlockVig, W.VigFlag, W.VIG_REVOKED, W.MIN_PRICE, W.MIN_PRICE_HEARD,
+-- API: W.ADDON, Wuber, W.VERSION, W.PREFIX, W.CHANNEL, W.PROTO, W.CREATOR, W.IsCreator, W.IsFounder,
+--   W.MIN_PRICE, W.MIN_PRICE_HEARD,
 --   W.SCROLL_HOP_ON, W.MANY_DRIVERS_ON, W.FOUNDER_RULESET, W.SERVER_TYPES, W.RulesetOf, W.Ruleset, W.NamedRuleset, W.ServerId, W.SetRuleset, W.RulesetChosen, W.RulesetSource, W.RulesetKnown, W.RulesetDoubt, W.RulesetSure, W.OnFounderRuleset, W.SaveCharFacts, W.SEEDS, W.SEED_FOUNDERS, W.SeedList,
 --   W.IsSeed, W.PIONEERS, W.PIONEER_NO, W.PIONEER_PLACES, W.PIONEER_LEFT, W.PioneerKind, W.PioneerNo, W.IsPioneer, W.AnyPioneers, W.PioneerNames, W.Plain, W.Str, W.Num, W.DEFAULTS,
 --   W.CHAR_DEFAULTS, W.InitDB, W.Char, W.Advanced, W.SetAdvanced, W.XMAS_HAT_TEX, W.IsXmasDay, W.XmasPreview, W.SetXmasPreview, W.XmasHatOn,
@@ -96,7 +96,8 @@ W.PROTO = 1             -- protocol version carried in every message
 -- the names the game reports, so nobody can claim it over the network. Another player's name
 -- only counts on the founders' ruleset (review 2.2 #12: anywhere else those names may be
 -- anyone's); the player's own character always does.
-W.CREATOR = { ["anita lift"] = true, ["farra way"] = true, ["hayley cab"] = true, ["wuber rocks"] = true }
+-- (fork 0.1) Empty: no character is special to this addon, whoever wrote it.
+W.CREATOR = {}
 function W.IsFounder(nameOrKey)
 	local k = W.Key and W.Key(nameOrKey)
 	if k == nil or W.CREATOR[k] ~= true then return false end
@@ -106,89 +107,6 @@ function W.IsFounder(nameOrKey)
 	return type(W.OnFounderRuleset) == "function" and W.OnFounderRuleset() == true
 end
 function W.IsCreator() return false end
--- VIG: a gold look and nothing else (3.0.0); never the order of drivers, price, trust or counts.
--- Since 2.9.6 the mark is a proof made for one character of one world (W.ProofCheck, Core.Proof). Each character keeps its own
--- in db.vigProofs; db.vig, the old account-wide unlock, means nothing here. What others claim: Net.Vig.
-W.VIG_REVOKED = {} -- numbers of proofs that no longer count
-local own = {} -- the last look at my own proof: text, key, world, serial
-local function me()
-	return W.myKey or (W.UnitName and W.Key and W.Key(W.UnitName("player"))) or nil
-end
-
--- The name a proof must have been made for when the game calls somebody this, as W.ProofCheck takes it: the key of their own
--- row and no other reading of the name (the "-1" stands for a realm: W.Key then cuts nothing else off). None when W.Key cut off
--- more than a server's realm: that may be a part of somebody else's name. Second: whether the name can be read in one way only
--- (plain letters with one space: no "-" in it, no accents).
-function W.VigSpelling(name)
-	name = W.Str(name)
-	local key = name and W.Key(name)
-	if not key then return nil, false end
-	local person, tail = name:match("^(.+)%-([^%-]+)$")
-	if not (person and W.IsRealmTail(tail)) then person = name end
-	if W.Key(person .. "-1") ~= key then return nil, false end
-	return key .. "-1", person:find("^[A-Za-z]+ [A-Za-z]+$") ~= nil
-end
-
--- The number of a proof made for the character being played, else false.
-function W.CheckVigCode(code)
-	if type(code) ~= "string" or not me() or type(W.ProofCheck) ~= "function" then return false end
-	code = code:gsub("%s+", "")
-	local ok, serial = pcall(W.ProofCheck, code, (W.VigSpelling(W.UnitName and W.UnitName("player") or me())))
-	return ok and serial or false
-end
-
--- My proof and its number while it checks out for the character being played, else nil.
-function W.VigProof()
-	local all, key = type(W.db) == "table" and W.db.vigProofs, me()
-	local text = type(all) == "table" and key and all[key]
-	if type(text) ~= "string" then return nil end
-	local world = W.RulesetKnown()
-	if own.text ~= text or own.key ~= key or own.world ~= world then
-		own = { text = text, key = key, world = world, serial = W.CheckVigCode(text) }
-	end
-	if own.serial then return text, own.serial end
-end
-
-function W.IsVig(nameOrKey)
-	-- (asked for every row of every list: most players have no proof of their own, so the usual no costs next to nothing)
-	local all = type(W.db) == "table" and W.db.vigProofs
-	local mine = type(all) == "table" and next(all) ~= nil
-	local proven = type(W.VigProven) == "function" and W.VigProven(nameOrKey) == true
-	if not (mine or proven) then return false end
-	local k = W.Key and W.Key(nameOrKey)
-	if k == nil then return false end
-	if k == me() then return W.VigProof() ~= nil end
-	return proven
-end
-function W.VigGold(nameOrKey)
-	return W.IsVig(nameOrKey) and not W.IsCreator(nameOrKey)
-end
-function W.VigFlag()
-	return W.VigProof() and "1" or nil
-end
-
--- "/wuber vig <code>": nothing is said about a code that is not this character's.
-function W.UnlockVig(code)
-	if not W.CheckVigCode(code) then return false end
-	local db = W.db or (W.InitDB and W.InitDB())
-	if type(db) ~= "table" then return false end
-	if type(db.vigProofs) ~= "table" then db.vigProofs = {} end
-	db.vigProofs[me()] = code:gsub("%s+", "")
-	db.vigAsked = true -- (Net.Vig: the line about new codes is not needed any more)
-	local inFight = type(W.InCombat) == "function" and W.InCombat() == true
-	if W.Plates and type(W.Plates.EnsureSelf) == "function" then
-		if not inFight then
-			pcall(W.Plates.EnsureSelf)
-		elseif type(W.AfterCombat) == "function" then
-			W.AfterCombat(function()
-				if W.Plates and type(W.Plates.EnsureSelf) == "function" then pcall(W.Plates.EnsureSelf) end
-			end)
-		end
-	end
-	if type(W.SendBeacon) == "function" then pcall(W.SendBeacon) end
-	if W.FX and type(W.FX.OnVig) == "function" then pcall(W.FX.OnVig) end
-	return true
-end
 -- (3.0.0) What a player may SET and what is still HEARD from others are two numbers. An older Wuber lets its driver ask 50s
 -- and its rider offer 50s, WUBER HOUR is 67s and a regular's own price may be under 1g: these are listed, booked and paid as said.
 W.MIN_PRICE = 10000     -- 1g: the lowest fare a driver can set and a rider can offer (WUBER HOUR: W.WUBER_HOUR_PRICE)
@@ -592,7 +510,7 @@ W.SEEDS = {
 	["US-HC"] = {},
 }
 -- END SEEDS
-W.SEED_FOUNDERS = { "Anita Lift", "Farra Way", "Hayley Cab", "Wuber Rocks" } -- = W.CREATOR, as names
+W.SEED_FOUNDERS = {} -- (fork 0.1) = W.CREATOR, as names: nobody
 do
 	local list = W.SEEDS[W.FOUNDER_RULESET] or {}
 	W.SEEDS[W.FOUNDER_RULESET] = list

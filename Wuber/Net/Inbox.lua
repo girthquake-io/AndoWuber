@@ -154,10 +154,6 @@ W.On("CHAT_MSG_ADDON", function(prefix, text, chan, sender, _, _, localID, chanN
 		end
 		local kind, _, f = W.Decode(text)
 		if kind == "D" and chan == "CHANNEL" and not viaComm then BeaconsMod.OwnEcho(f) end -- (2.9.9: what the others read of us now)
-		if kind == "VG" and chan == "CHANNEL" and not viaComm then -- (2.9.19 Net.Vig: my proof is out for all who wait)
-			local vig = W.Mod("Net.Vig")
-			if vig.echo then W.Safe("vig", vig.echo) end
-		end
 		return
 	end
 	local kind, proto, f = W.Decode(text)
@@ -200,7 +196,6 @@ W.On("CHAT_MSG_ADDON", function(prefix, text, chan, sender, _, _, localID, chanN
 	if W.RINGS_ON and W.Mod("Net.RingGuard").drop(key, kind, chan) then W.Log("msg.dropped", "not-shown-here") return end -- rings
 	local spread = chan == "CHANNEL" and not viaComm and spreadMod() or nil
 	if spread and spread.heard(kind, addr, key, f, chanName, localID) then return end
-	if (kind == "D" or kind == "X") and W.VigOther and W.VigOther(key, addr) then return end -- (2.9.6 Net.Vig: a second sender under a proven name)
 	if chan == "CHANNEL" and kind == "D" and BeaconsMod.namesake(key, f) then return end -- (3.0.0: another server's player of that name)
 	local before = heardOrder[key]
 	if (chan == "WHISPER" or (chan == "CHANNEL" and not viaComm)) and (kind == "D" or kind == "X")
@@ -255,8 +250,6 @@ W.On("CHAT_MSG_ADDON", function(prefix, text, chan, sender, _, _, localID, chanN
 		end
 		-- 2.3.2: field 2 "0" hides a listed Pioneer's emblem (FX.Emblem; it can never give one)
 		if W.EmblemHeard then W.Safe("emblem", W.EmblemHeard, key, f[2]) end
-		-- 2.6.3: field 3 "1" claims the VIG mark; 2.9.6: field 11 "1" asks for my proof of it (Net.Vig)
-		if W.VigHeard and not viaComm then W.Safe("vig", W.VigHeard, addr, f[3]) end
 		-- 2.6.0: a rider asking for a driver (Net.BusyZones: the Drive page's busy-zone line; a Q names no place)
 		if W.BusyZones then W.Safe("busy zones", W.BusyZones.Heard, key) end
 		if W.HourLog then W.Safe("hour log", W.HourLog.HeardAsk) end
@@ -276,12 +269,7 @@ W.On("CHAT_MSG_ADDON", function(prefix, text, chan, sender, _, _, localID, chanN
 			if f[5] == "w" and callMod().heard and callMod().heard(addr, key, f) then return end -- (3.0.0 Net.Call: a call by whisper, or one passed on)
 			local turnF -- (2.6.5: a table question is owed my table, with my D only when she lacks it: Net.Beacons turnAnswer)
 			if W.RINGS_ON and W.Mod("Net.RingList").turnQ(f) then turnF = f end -- rings
-			local vig = W.Mod("Net.Vig")
-			-- (2.9.15) A question for my VIG proof may name the row they hold of me. "same": it says what I say now, so the proof is the
-			-- whole answer; "old": it does not. Anything else is answered as ever.
-			local fine, row
-			if vig.asked then fine, row = W.Safe("vig", vig.asked, addr, key, f) end
-			if not (fine and row == "same") then heardWhisperPing(addr, key, nil, turnF, fine and row == "old" or nil) end
+			heardWhisperPing(addr, key, nil, turnF)
 			if W.RINGS_ON then W.Mod("Net.RingList").asked(addr, name, key, f) end -- rings
 		end
 	elseif kind == "K" then
@@ -456,8 +444,8 @@ local function tick()
 	W.Safe("club invites", CX.tickInvites)
 	local bounty = W.Mod("Net.Bounty") -- (2.3.0: the rider's re-sends and expiry, the demand's TTL)
 	if bounty and bounty.tick then W.Safe("bounty", bounty.tick) end
-	local vig = W.Mod("Net.Vig")
-	if vig.tick then W.Safe("vig", vig.tick) end
+	local fit = W.Mod("Net.Fit")
+	if fit.tick then W.Safe("fit", fit.tick) end
 	local route = W.Mod("Net.GroupRoute") -- (the guild and group question, once a slot is due)
 	if route and route.tick then W.Safe("group route", route.tick) end
 	if ticks % 5 == 0 then

@@ -154,7 +154,6 @@ local function Data(a, out)
 	out.id, out.state, out.chosen, out.creator = d.key, state, a.chosen == true, a.creator == true
 	out.rank, out.rung = rank, rung
 	out.top = rung ~= nil and rung >= (W.TOP_RANK_RUNG or 9)
-	out.vig = not out.creator and type(W.VigGold) == "function" and W.VigGold(d.key) == true
 	out.quiet = not out.creator and not out.chosen and Quiet(d)
 	out.lit = state == "open" and not out.quiet
 	out.ring = rank ~= nil and rank >= TOP_RANK

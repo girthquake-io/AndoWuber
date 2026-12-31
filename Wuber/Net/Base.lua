@@ -160,7 +160,6 @@ W.NetKind("U", { channel = true, whisperToo = true }, function(...)
 	local m = W.Mod("Net.Rides")
 	if m and type(m.heardBaller) == "function" then return m.heardBaller(...) end
 end) -- 2.8.1: BALLER MODE notice & over-head shades (old drivers drop unknown kind U)
-W.NetKind("VG", { channel = true, whisperToo = true }, lateHandler("Net.Vig")) -- 2.9.6: the proof of a VIG mark (older ones drop it)
 -- S stages on the wire; "waiting" (an older word for portal) is sent as "portal"
 -- ("failed", 2.7.0, is no step of the ride: the summon did not go through; an older rider drops it)
 local STAGES = { invited = true, summoning = true, portal = true, arrived = true, paid = true, done = true, failed = true }
@@ -829,8 +828,6 @@ local fb = {
 	pingLost = nil,     -- our channel Q went into a refused join (Mod.joinRefused): the next join asks again at once
 	whispered = {},     -- key -> when our last addon whisper to them went out
 	askedAll = nil,     -- when my last question that went to a channel, the guild or the group left (rider)
-	proofOut = {},      -- key -> the same, when that was a question for a VIG proof alone (3.0.0, Net.Vig)
-	proofWas = {},      -- key -> ... and when the last other one went (nil: none lately)
 	qAt = {},           -- key -> when we last whispered them a Q (rider)
 	qAddr = {},         -- key -> the address that Q went to (rider; for B)
 	offlineUntil = {},  -- key -> no Q to them before this: they were offline (rider)

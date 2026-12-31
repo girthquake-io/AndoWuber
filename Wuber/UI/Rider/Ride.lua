@@ -243,7 +243,7 @@ local function driverInto(out, rv)
 	-- (3.0.0) Until the driver's yes is here, what their card said: the invite can come before it. The yes names the fare, or that there is none.
 	if not raw.tookAt and not raw.restored and W.GuildRideWith(W.drivers[rv.driverKey]) then d.guild = true end
 	d.service = d.crew and W.L["Crew ride"] or rv.summoner and W.Lf("Summoned by %s", rv.summoner) or rv.service or W.L["Wuber driver"]
-	d.crown = rv.driverKey and (W.IsCreator(rv.driverKey) == true and "creator" or W.IsVig(rv.driverKey) == true and "vig") or nil
+	d.crown = rv.driverKey and W.IsCreator(rv.driverKey) == true and "creator" or nil
 	if d.guild then
 		d.price = W.L["On the house"]
 	elseif d.gift then

@@ -155,7 +155,6 @@ function Mod.PinTip(key)
 	if d.creator then lines[1] = { W.L["Wuber founder"], "gold" } end
 	local words, tone = pioneer(d.key)
 	if words then lines[#lines + 1] = { words, tone } end
-	if d.vig then lines[#lines + 1] = { W.L["Very Important Geezer"], "amber" } end
 	lines[#lines + 1] = W.Lf("%s · to %s", d.who or d.name, W.PlaceLabel(d.dest))
 	lines[#lines + 1] = { W.GuildRideWith(d) and W.L["On the house"] or money(d.price), "gold" }
 	lines[#lines + 1] = { d.state == "open" and W.L["Click to request"] or W.L["Click to see this driver"], "glow" }

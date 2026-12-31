@@ -1712,7 +1712,7 @@ function Mod.echo(chanName, localID, kind)
 	provenLive(l)
 	if not Mod.on() then return end
 	local scale = W.Mod("Net.ChannelScale")
-	if scale.noteHeard and l == lower(W.CHANNEL) and kind ~= "VG" then scale.noteHeard(true, "echo", nil) end
+	if scale.noteHeard and l == lower(W.CHANNEL) then scale.noteHeard(true, "echo", nil) end
 	if scale.echoed and l == lower(W.CHANNEL) then W.Safe("second name", scale.echoed) end -- (2.9.11: now my copy may go)
 	if S.sentAt and W.ChannelLogOn == true then
 		say("echo", tostring(l) .. " " .. string.format("%.1f", now() - S.sentAt))
@@ -1729,8 +1729,7 @@ end
 function Mod.sent(name, kind)
 	if isOld(lower(name)) then S.oldTakenAt = now() return end -- (the bridge's: Net.ChannelSlots' own echo look)
 	S.sentAt, S.takenAt = now(), now()
-	-- (2.9.19: her VIG proof is not her offer: counted as one, it kept the D back that the riders who had just come wait for)
-	if driving() and kind ~= "VG" then S.saidAt[lower(name) or ""] = now() end
+	if driving() then S.saidAt[lower(name) or ""] = now() end
 end
 
 ---------------------------------------------------------------------------
@@ -2718,7 +2717,7 @@ end
 -- follow the kind (2.8.2: a U is judged by its flag).
 function Mod.maySend(kind, ...)
 	if not Mod.on() then return true end
-	if (kind == "D" or kind == "VG") and driving() then return true end -- (VG: her VIG proof, after a D now and then)
+	if kind == "D" and driving() then return true end
 	-- (ChatGPT's review, item 8) a bounty (W) and "Find clickers" (H, Net.Clickers) have only the channel to reach players she never
 	-- whispered: while she holds a name of ours they go there, K.SIDE_MAX in K.SIDE_WINDOW s at most (each module
 	-- already sends at most one a minute). The Wuber Eats courier beacon (E) is the same: a delivering Mage is never a

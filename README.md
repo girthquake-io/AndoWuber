@@ -1,56 +1,48 @@
-# Wuber
+# AndoWuber
 
-**[Get Wuber on CurseForge](https://www.curseforge.com/wow/addons/wuber)** · [Website](https://wuber.io/) · [Watch live](https://www.youtube.com/@WuberAddon/live) · [Support on Ko-fi](https://ko-fi.com/wuber)
+An open fork of [Wuber](https://github.com/WuberAddon/wuber), the World of Warcraft (WoW Forever) addon for booking Warlock summons and Mage food and water. Its author, Anita Lift, ended development with version 4.2.0 on 31 December 2026 and left the code under the GPL for anyone to carry on.
 
-**Wuber - Summoning Portals, Food & Water Delivery.** Warlock summon service and summoning portals, plus Mage conjured food and water delivery, in WoW Forever: book in one click.
+**The point of this fork: no driver is special.** No code, payment, name or mark moves a driver up a list or makes them stand out.
 
-Wuber is a World of Warcraft addon that lets you call a summon the way you would call a ride. It shows which Warlocks are online, where they are and what they charge, and you book one with a click. Warlocks can drive too: the Drive tab runs a queue, invites riders, opens the trade for the fare and keeps a small ledger.
+> Status: 0.1, **not yet tested in the game**. Every file compiles, but the test suite has not been run on these changes. The inherited tests for VIG and founder marks check things that no longer exist here and are expected to fail until they are updated.
 
-Summons are paid for in game gold between players; Wuber never takes or moves gold by itself and never sends a chat line without a click of yours, except the optional auto-reply a driver switches on.
+## What was removed
 
-## For players
-Read the [player guide](docs/PLAYER-GUIDE.md).
+| In Wuber | Here |
+|---|---|
+| VIG: a signed code tied to one character. In 2.8.1 to 2.9.33 it also affected the order in which drivers were offered (how much varied by version). Since 3.0.0 it was only a gold look. | Gone: the codes, the signature check, `/wuber vig`, the network messages and everything that switched the gold look on. |
+| Four founder characters by name: built into every copy as contacts for new riders, trusted alone about new versions, their names protected, tie-breaks in the lists. | The list is empty and the tie-breaks are gone. |
 
-In game, type `/wuber` (or `/ride`) to open Wuber. Useful subcommands: `/wuber advanced` (Simple/Advanced mode), `/wuber drive`, `/wuber price`, `/wuber ping`, `/wuber map`, `/wuber minimap`, `/wuber status`, `/wuber tips`, `/wuber why`, `/wuber updates`, `/wuber bug`, `/wuber test`, and `/wuber emblem`.
+You can check the old behaviour yourself: [`W.VigStanding` in 2.9.33](https://github.com/WuberAddon/wuber/blob/v2.9.33/Wuber/Net/Beacons.lua#L1222). Everything this fork changed: [compare with 4.2.0](https://github.com/WuberAddon/wuber/compare/v4.2.0...girthquake-io:AndoWuber:main).
 
-In Settings under Window, the `Theme` control switches the Wuber window live without `/reload` (`Classic`, `Daylight`, `Night`, `Fel`).
+Some drawing code for the gold look is still in the UI files. Nothing sets it off any more.
+
+## How drivers are ordered
+
+The code is in `Wuber/Net/DriverList.lua` and `Wuber/Net/Beacons.lua`. For a booking:
+
+1. Open before busy before paused, and drivers you heard from directly before ones you only heard about.
+2. Fares under 1g go after the others, and so do drivers who recently let you down.
+3. A guild ride on the house, then WUBER HOUR (a reduced fare any driver can offer).
+4. The lowest fare, counting riders already waiting. When a booking picks a driver, close fares count as equal.
+5. Ties are broken by a number worked out from the names, different for each rider.
+
+Your own favourites are asked first.
+
+Still in there, so you know: a starter list of 30 driver names (`W.SEEDS` in `Wuber/Core/Base.lua`), inherited from Wuber. A new rider who knows nobody asks them who is online. It does not change their place in a list.
+
+## Works with Wuber
+
+It speaks the same network protocol, so riders and drivers on Wuber and AndoWuber should see each other. That is why it still says 4.2.0 to other players and inside its own window. The fork's own number is in `VERSION`.
+
+People still on Wuber 2.8.1 to 2.9.33 see the order their own copy works out; this fork cannot change that.
 
 ## Install
-1. Get the latest version from [Wuber on CurseForge](https://www.curseforge.com/wow/addons/wuber) (or download the release zip from this repository's Releases when it has one).
-2. Unzip so that the folder `Wuber` sits inside your game's `Interface\AddOns` folder.
-3. Start the game, tick Wuber on the AddOns list and type `/wuber`.
 
-To run from a clone of this repository, copy (or link) the `Wuber` folder from the repository into `Interface\AddOns`.
+Copy the `Wuber` folder into `Interface\AddOns`, replacing the original. The folder keeps its name so your settings carry over, and so the two can't run at once. Addon managers may offer to replace it with the original: set it to ignored there.
 
-## Run the checks
-Wuber has a fake copy of the game's API, so the whole addon is tested without starting the game.
+## Licence and credit
 
-You need Lua 5.1 (not LuaJIT; the tests rely on 5.1's table order), Python 3, and Git Bash on Windows. See [docs/RUNNING-TESTS.md](docs/RUNNING-TESTS.md) for setup, what a pass looks like and where failures are written.
+Code: GNU GPL, version 3 only, as Wuber's (see `LICENSE`). Wuber is Copyright (c) 2026 Anita Lift. Textures, sounds, fonts and other third-party parts keep their own terms: see `NOTICE` and `docs/THIRD-PARTY.md`. Changes in this fork date from 31 December 2026 on and are in the git history.
 
-    lua5.1 tools/check.lua                       # syntax, globals and bytecode
-    lua5.1 tests/run.lua "<text>"                # only tests whose name contains the text
-    lua5.1 tests/run.lua                         # every test (serial)
-    WUBER_LUA=lua5.1 bash tools/suite-par.sh .   # the whole suite in parallel shards
-    lua5.1 tools/layout-check.lua                # screens: nothing clipped or covered
-    python scrub-check.py . --patterns scrub-patterns.public.txt   # no personal data in the tree
-    python test_scrub_check.py                   # tests for the scrub checker itself
-
-## Layout
-- `Wuber/`: the addon (Core, Net, Drive, UI, FX, Theme, Media).
-- `tests/`: the fake game (tests/harness.lua) and the tests.
-- `tools/`: checks and the scripts that draw the textures.
-- `lab/`: an in-game test addon for what only the real game can show (the addon itself never mentions it).
-- `brand/`: logo art (not shipped in the addon).
-- `streamer-kit/`: OBS scenes, overlays and guides for players who stream with Wuber (not part of the addon; see its README).
-- `ARCHITECTURE.md`: what each file does and what it may use.
-- `AGENTS.md`, `ROLES.md`, `CODE-RULES.md`: how a person or an AI assistant should work in this repository.
-
-## Contributing
-Work is tracked in the Issues tab. Open a branch, make the change with a test, open a pull request. Any new words that players see need the maintainer's approval first. See CONTRIBUTING.md.
-
-## Credits
-Font: Inter (SIL Open Font License 1.1). Logo art by Anita Lift. Arcane effects pack: six pieces from the Google pack and three from the Claude pack, rendered with Blender (see docs/FX-REPORT.md).
-
-## Licence
-GNU General Public License, version 3 only (GPL-3.0-only; see LICENSE). Releases tagged before this change stay under the MIT License. Inter fonts are under the SIL Open Font License; the art and logo are not relicensed (see NOTICE and docs/THIRD-PARTY.md).
-World of Warcraft is a trademark of Blizzard Entertainment; Wuber is not affiliated with Blizzard.
+This fork is not made or endorsed by Anita Lift or Blizzard Entertainment. The original README is [here](docs/README-wuber-4.2.0.md).

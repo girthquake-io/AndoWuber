@@ -694,7 +694,6 @@ local function rankData(out)
 	out.rung, out.top = info.rung, info.rung ~= nil and info.rung >= (W.TOP_RANK_RUNG or 9)
 	local me = W.Me and W.Me()
 	out.founder = type(W.IsCreator) == "function" and call(W.IsCreator, me) == true
-	out.vig = type(W.VigGold) == "function" and call(W.VigGold, me) == true
 	setTip(out, W.L["Your title"], W.L["Verified summons count once a rider who asked through Wuber arrives by your summon: once per rider a day, never your crew."]
 		.. (nextAt and W.Lf(" The next title comes at %s.", nextAt) or ""))
 	return out
