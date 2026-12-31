@@ -3,7 +3,7 @@
 --   W.SEEDS block tools/build-seeds.js rewrites), secret-value guards (W.Plain/Str/Num), saved-settings
 --   defaults and W.InitDB / W.Char.
 -- API: W.ADDON, Wuber, W.VERSION, W.PREFIX, W.CHANNEL, W.PROTO, W.CREATOR, W.IsCreator, W.IsFounder,
---   W.MIN_PRICE, W.MIN_PRICE_HEARD,
+--   W.MIN_PRICE, W.MIN_PRICE_HEARD, W.USUAL_PRICE, W.MIN_PRICE_TABLE,
 --   W.SCROLL_HOP_ON, W.MANY_DRIVERS_ON, W.FOUNDER_RULESET, W.SERVER_TYPES, W.RulesetOf, W.Ruleset, W.NamedRuleset, W.ServerId, W.SetRuleset, W.RulesetChosen, W.RulesetSource, W.RulesetKnown, W.RulesetDoubt, W.RulesetSure, W.OnFounderRuleset, W.SaveCharFacts, W.SEEDS, W.SEED_FOUNDERS, W.SeedList,
 --   W.IsSeed, W.PIONEERS, W.PIONEER_NO, W.PIONEER_PLACES, W.PIONEER_LEFT, W.PioneerKind, W.PioneerNo, W.IsPioneer, W.AnyPioneers, W.PioneerNames, W.Plain, W.Str, W.Num, W.DEFAULTS,
 --   W.CHAR_DEFAULTS, W.InitDB, W.Char, W.Advanced, W.SetAdvanced, W.XMAS_HAT_TEX, W.IsXmasDay, W.XmasPreview, W.SetXmasPreview, W.XmasHatOn,
@@ -107,11 +107,12 @@ function W.IsFounder(nameOrKey)
 	return type(W.OnFounderRuleset) == "function" and W.OnFounderRuleset() == true
 end
 function W.IsCreator() return false end
--- (3.0.0) What a player may SET and what is still HEARD from others are two numbers. An older Wuber lets its driver ask 50s
--- and its rider offer 50s, WUBER HOUR is 67s and a regular's own price may be under 1g: these are listed, booked and paid as said.
-W.MIN_PRICE = 10000     -- 1g: the lowest fare a driver can set and a rider can offer (WUBER HOUR: W.WUBER_HOUR_PRICE)
-W.MIN_PRICE_HEARD = 5000 -- 50s: the lowest fare that counts in a message, a request, an agreed ride or a saved one; a driver
-                        -- beaconing less is not shown to riders at all. No player's own setting is held to this one.
+-- AndoWuber 0.2: no minimum fare. One copper is only there because 0 means "no fare" (a gifted, crew or guild ride).
+W.MIN_PRICE = 1         -- the lowest fare a driver can set and a rider can offer
+W.MIN_PRICE_HEARD = 1   -- the lowest fare that counts in a message, a request, an agreed ride or a saved one
+W.USUAL_PRICE = 10000   -- 1g: the fare where none is saved or known, and the one used as an example
+W.MIN_PRICE_TABLE = 5000 -- 50s: the lowest fare in the shared driver tables (Net.RingList). Wuber's own clients refuse a row under
+                        -- it and would then number the rows after it differently, so such a driver is told by their own beacon only.
 W.TIMEGOLD_ON = true     -- 2.7.0: "time is gold" (W.OwnWay): fly-or-summon from the flight paths this character has; false = the old lines
 W.SCROLL_HOP_ON = false -- 2.6.1: Scroll of Liminal Passage hop route switch (anti-abuse protection is on by default)
 W.MANY_DRIVERS_ON = true -- 3.0.0: the driver list with short rows for many drivers (the rider's list reads it; false = the full cards)
@@ -1030,7 +1031,7 @@ W.GLOW = {
 -- put it online by itself).
 W.CHAR_DEFAULTS = {
 	drive = false,          -- online as a driver
-	price = 10000,          -- copper (W.MIN_PRICE)
+	price = 10000,          -- copper (W.USUAL_PRICE)
 	service = "",           -- the name riders see; "" = the character's name
 	team = 1,               -- Warlocks summoning together (1..3); riders bring 3 - team helpers
 	badge = "",             -- the driver's badge (an id from W.BADGES), beaconed; "" none

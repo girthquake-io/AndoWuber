@@ -148,7 +148,7 @@ function DR.CleanOpt(key, v)
 	if def == nil then return nil end
 	if key == "cutRule" then return (v == "equal") and "equal" or "clicks"
 	elseif key == "cutCaster" then return math.floor(clampInt(v, 0, 100, def) / 5 + 0.5) * 5
-	elseif key == "scrollHopFee" then return clampInt(v, W.MIN_PRICE_HEARD or 5000, 5000000, def) -- (a fee for a scroll, no fare: from 50s)
+	elseif key == "scrollHopFee" then return clampInt(v, 5000, 5000000, def) -- (a fee for a scroll, no fare: from 50s)
 	elseif key == "keywords" then
 		local list = {}
 		if type(v) == "string" then
@@ -465,7 +465,7 @@ function DR.char()
 	-- bill its riders more than they were told. Everybody else's is their own setting.
 	local least = c.captain ~= "" and W.MIN_PRICE_HEARD or W.MIN_PRICE
 	local price = tonumber(c.price)
-	if not price or price ~= price or price < least then c.price = least end
+	if not price or price ~= price or price <= 0 then c.price = W.USUAL_PRICE elseif price < least then c.price = least end
 	if c.mode ~= "sell" and c.mode ~= "raid" then c.mode = "sell" end
 	-- the chosen summoners (full names, cast order) and the stations switched off
 	if type(c.summoners) ~= "table" then c.summoners = {} end

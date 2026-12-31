@@ -205,7 +205,7 @@ function Bounty.Pin(place, copper)
 	if not place then return false, "place" end
 	if served(place) then return false, "served" end
 	if W.RideActive and W.RideActive() then return false, "ride" end
-	copper = clamp(localInt(copper) or W.MIN_PRICE, W.MIN_PRICE, NETK.MAX_PRICE)
+	copper = clamp(localInt(copper) or W.USUAL_PRICE, W.MIN_PRICE, NETK.MAX_PRICE)
 	if not W.db then return false, "place" end
 	-- (a newer bounty replaces the older on a driver that heard it, but one not sent yet would
 	-- leave the older pledge up: so an older sent one for another place is cancelled first)
@@ -237,7 +237,7 @@ end
 function Bounty.Mine()
 	local b = mine()
 	if not b then return nil end
-	return { place = b.place, copper = tonumber(b.copper) or W.MIN_PRICE, at = tonumber(b.at),
+	return { place = b.place, copper = tonumber(b.copper) or W.USUAL_PRICE, at = tonumber(b.at),
 		sends = tonumber(b.sends) or 0, left = math.max(0, tonumber(b.at) + BK.LIFE - clock()) }
 end
 

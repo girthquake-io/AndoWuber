@@ -971,7 +971,7 @@ function DR.Request(name, source, msg)
 	c.crewOnly = not crew and DR.relayCrew or nil
 	if not c.crewRide and not c.guildHouse and (not DR.Mode or DR.Mode() ~= "raid") and DR.WuberHourActive and DR.WuberHourActive() then
 		c.wuberHour = true
-		local eff = DR.EffectivePrice and DR.EffectivePrice(c.price) or math.min(tonumber(c.price) or W.MIN_PRICE or 5000, W.WUBER_HOUR_PRICE or 6700)
+		local eff = DR.EffectivePrice and DR.EffectivePrice(c.price) or math.min(tonumber(c.price) or W.USUAL_PRICE, W.WUBER_HOUR_PRICE or 6700)
 		c.agreedPrice = eff
 		c.price = eff
 	elseif c.guildHouse then

@@ -188,7 +188,8 @@ local function Price()
 	local p = c and N(c.price)
 	-- (3.0.0) in a crew it is the captain's fare as heard (DR.char): an older Wuber lets them ask less than one may set here
 	local floor = c and (S(c.captain) or "") ~= "" and W.MIN_PRICE_HEARD or W.MIN_PRICE
-	if not p or p < floor then return floor end
+	if not p then return W.USUAL_PRICE end
+	if p < floor then return floor end
 	return math.floor(p + 0.5)
 end
 

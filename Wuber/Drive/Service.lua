@@ -1479,7 +1479,7 @@ end
 -- The live fare to quote/beacon/accept: caps at 67s (W.WUBER_HOUR_PRICE) while WUBER HOUR is active,
 -- never mutating DR.char().price and keeping any lower base price untouched.
 function DR.EffectivePrice(base)
-	local p = tonumber(base) or tonumber(DR.char().price) or W.MIN_PRICE
+	local p = tonumber(base) or tonumber(DR.char().price) or W.USUAL_PRICE
 	if p < (W.MIN_PRICE_HEARD or 5000) then p = W.MIN_PRICE_HEARD or 5000 end -- (DR.char has raised my own; a crew member's is the captain's)
 	p = math.floor(p)
 	if DR.WuberHourActive() then

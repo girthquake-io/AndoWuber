@@ -1076,7 +1076,7 @@ end
 -- What the driver asks for a ride to this place (copper). One price for every place today.
 function DR.PriceFor(place)
 	local ch = DR.char and DR.char()
-	return tonumber(ch and ch.price) or W.MIN_PRICE or 5000
+	return tonumber(ch and ch.price) or W.USUAL_PRICE
 end
 
 -- What a rider pays here now, which is what an offer is held against: the driver's price, in WUBER HOUR the hour's.

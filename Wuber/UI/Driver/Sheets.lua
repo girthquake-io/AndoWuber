@@ -131,7 +131,7 @@ end
 
 ---- the price and place sheet
 
-local function savedPrice(c) return (K.Price and K.Price()) or N(c.price) or W.MIN_PRICE or 5000 end
+local function savedPrice(c) return (K.Price and K.Price()) or N(c.price) or W.USUAL_PRICE end
 
 -- the boxes as they start: the saved price, place and names. dest: "Serve it" on what riders want fills in that place.
 local function formData(arg, out)
@@ -154,10 +154,10 @@ end
 -- the box still says the price that is saved: a captain's fare a crew agreed on stays, whatever the lowest is today
 local function samePrice(c, form) return N(c.price) ~= nil and money(c.price) == form.price end
 
--- the price one press of - (dir -1) or + (1) puts in the box: the next quarter, from 5g the next half, from 20g the next whole gold
+-- the price one press of - (dir -1) or + (1) puts in the box: up to 10s the next silver, up to 1g the next 10s, then the next quarter, from 5g the next half, from 20g the next whole gold
 local function stepTo(copper, dir)
 	local function over(edge) return copper > edge or dir > 0 and copper == edge end
-	local step = over(200000) and 10000 or over(50000) and 5000 or 2500
+	local step = over(200000) and 10000 or over(50000) and 5000 or over(10000) and 2500 or over(1000) and 1000 or 100
 	local to = dir > 0 and (math.floor(copper / step) + 1) * step or (math.ceil(copper / step) - 1) * step
 	return math.max(W.MIN_PRICE or 5000, to)
 end
@@ -259,7 +259,7 @@ local function priceData(arg, out)
 	local floor, isAdv = W.MIN_PRICE or 5000, adv()
 	local lowest = W.Lf("Wuber's lowest fare is %s", money(floor))
 	out.title, out.priceLabel = W.L["Price and place"], W.L["My price"]
-	out.priceTip = W.L["What one summon costs. Type 1g, 1g 50s or 2g, then Enter or Save. Wuber's lowest fare is 1g."]
+	out.priceTip = W.L["Type it like 1g, 1g 50s or 2g"]
 	-- in WUBER HOUR riders pay less than the box says; the box keeps the price that comes back after it
 	local own, live = savedPrice(c), dr("WuberHourActive") == true and N(dr("EffectivePrice")) or nil
 	out.hour = live and live < own and W.L["WUBER HOUR"] .. " · " .. money(live) or nil

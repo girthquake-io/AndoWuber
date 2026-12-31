@@ -174,7 +174,7 @@ end
 -- Close: at most CLOSE_FARE above the cheapest, and at most half as much again, where the cheapest counts as the next full step
 -- (10 silver below 1 gold, 25 silver from there on; an exact step is itself): 1g 98s counts as 2g, so 3g is still close. A few
 -- copper less by one driver then push nobody out; a real cut does. (CLOSE_FARE 0: off, for tests where every copper counts.)
-DL.CLOSE_FARE = 10000
+DL.CLOSE_FARE = 0 -- AndoWuber 0.2: off, the cheapest driver is offered first however small the difference (Wuber: 10000)
 local function closeTo(low, price)
 	if DL.CLOSE_FARE <= 0 then return false end
 	local step = low < 10000 and 1000 or 2500
@@ -235,6 +235,7 @@ end
 
 -- (3.0.0) Very low fares are quiet: nobody has to race to the bottom to be seen. The fare itself is never changed or hidden, and
 -- the driver can be booked as ever; they only lead nothing (bestBefore) and the screens draw a plain row (DL.Quiet). Very low is
+-- (AndoWuber 0.2: W.MIN_PRICE is one copper, so no fare is very low and nobody is quiet.)
 -- under W.MIN_PRICE, the lowest fare Wuber lets a driver set (an older Wuber lets them ask 50s). From there on a fare is like any
 -- other, however much less it is than the fares around it (24 December: "under half of the usual one" was very low too until then).
 -- Never: a driver in WUBER HOUR, the rider's favourite, a guild ride on the house, a place where no other driver can take the rider now

@@ -342,7 +342,7 @@ local function price()
 		-- (no example stands in this box: a grey "10" in an empty one reads as if it were set)
 		item("short", "drive.lowestPrice", W.L["Lowest price I accept"], tells and W.L["Empty: off."] or W.L["Empty: lower offers are skipped."],
 			W.L["Someone in public chat or in a whisper who offers less than your price, but at least this, gets the ride for what they offered, and the whisper back names their price. Less than this is skipped. Empty: every offer below your price is skipped."],
-			{ room = 96, max = 16, mark = asked(), note = W.Lf("Wuber's lowest fare is %s, except during WUBER HOUR.", W.Money(W.MIN_PRICE)) }),
+			{ room = 96, max = 16, mark = asked() }),
 		-- (3.0.2: back) a lower price for a rider who has had enough rides from this driver; off until both numbers are set
 		item("short", "drive.regularsAfter", W.L["Regulars: rides needed"], regularsSub, regularsTip, { room = 56, max = 2 }),
 		item("short", "drive.regularsOff", W.L["Regulars: percent off"], regularsSub, regularsTip, { room = 56, max = 2 }),
@@ -579,7 +579,7 @@ local function empty(text) return not text:find("%S") end
 local function typedPrice(text, put)
 	text = S(text) or ""
 	local copper = not empty(text) and W.ParseMoney(text) or nil
-	if not copper and not empty(text) then return false, "price", W.Lf("That isn't a price. Try %s or %s.", W.Money(W.MIN_PRICE), W.Money(15000)) end
+	if not copper and not empty(text) then return false, "price", W.Lf("That isn't a price. Try %s or %s.", W.Money(W.USUAL_PRICE), W.Money(15000)) end
 	put(copper)
 end
 

@@ -4,7 +4,7 @@ An open fork of [Wuber](https://github.com/WuberAddon/wuber), the World of Warcr
 
 **The point of this fork: no driver is special.** No code, payment, name or mark moves a driver up a list or makes them stand out.
 
-> Status: 0.1, **not yet tested in the game**. Every file compiles, but the test suite has not been run on these changes. The inherited tests for VIG and founder marks check things that no longer exist here and are expected to fail until they are updated.
+> Status: 0.2, **not yet tested in the game**. Every file compiles, but the test suite has not been run on these changes. The inherited tests for VIG, founder marks and the lowest fares check things that no longer exist here and are expected to fail until they are updated.
 
 ## What was removed
 
@@ -22,14 +22,21 @@ Some drawing code for the gold look is still in the UI files. Nothing sets it of
 The code is in `Wuber/Net/DriverList.lua` and `Wuber/Net/Beacons.lua`. For a booking:
 
 1. Open before busy before paused, and drivers you heard from directly before ones you only heard about.
-2. Fares under 1g go after the others, and so do drivers who recently let you down.
+2. Drivers who recently let you down go after the others.
 3. A guild ride on the house, then WUBER HOUR (a reduced fare any driver can offer).
-4. The lowest fare, counting riders already waiting. When a booking picks a driver, close fares count as equal.
+4. The lowest fare, counting riders already waiting. The cheapest goes first even if the difference is one copper. A price cut counts for the order 10 minutes after it is made; riders pay the lower fare at once.
 5. Ties are broken by a number worked out from the names, different for each rider.
 
 Your own favourites are asked first.
 
 Still in there, so you know: a starter list of 30 driver names (`W.SEEDS` in `Wuber/Core/Base.lua`), inherited from Wuber. A new rider who knows nobody asks them who is online. It does not change their place in a list.
+
+## No minimum fare (0.2)
+
+- **Any price.** Wuber stops drivers from charging under 1g, hides drivers who ask less, and ignores fares under 50s. Here a driver can charge anything from 1 copper.
+- **No close-fare rule.** Wuber treats fares near the cheapest as equal when it picks a driver: next to a 1g driver, one asking 1g 50s has the same chance. Here the cheaper one goes first.
+
+Riders on Wuber 3.0.1 or later still don't see drivers under 1g. Fares under 50s are also left out of the driver tables that players pass to each other, because Wuber's clients can't read them there: AndoWuber riders see those drivers when they hear from them directly.
 
 ## Works with Wuber
 

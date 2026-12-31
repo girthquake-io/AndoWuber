@@ -81,7 +81,7 @@ local function findName(arg)
 end
 
 local function dest() return tostring(call("Dest") or "") end
-local function price() return tonumber(W.Char().price) or W.MIN_PRICE end
+local function price() return tonumber(W.Char().price) or W.USUAL_PRICE end
 
 local TOGGLES = W.LWords(function() return {
 	kick = { key = "kickAfter", text = W.L["Removing riders after their ride"], shared = true },

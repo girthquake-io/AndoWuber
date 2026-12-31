@@ -59,7 +59,7 @@ local function goesTo(dest, place)
 	return dest ~= nil and place ~= nil and (call(W.GoesTo, dest, place) == true or dest:lower() == place:lower())
 end
 
-UI.BOUNTY_PICKS = { 10000, 15000, 20000 } -- (3.0.0) from W.MIN_PRICE, the least a rider can offer
+UI.BOUNTY_PICKS = { 10000, 15000, 20000 } -- (any other amount can be typed)
 W.LWords(function() UI.BOUNTY_NOTE = W.L["Nothing is paid now. You pay when you land."] end)
 -- what the data half asks of other files' word functions
 local function noteOf(d)
@@ -867,7 +867,7 @@ local function pinFor(place)
 	if UI.BountyMine() then return false, "pinned" end
 	local B = W.Bounty
 	if type(B) ~= "table" or type(B.Pin) ~= "function" then return false, "off" end
-	local ok, why = call(B.Pin, place, UI.BOUNTY_PICKS[1] or W.MIN_PRICE)
+	local ok, why = call(B.Pin, place, UI.BOUNTY_PICKS[1] or W.USUAL_PRICE)
 	if not ok then return false, S(why) or "refused" end
 	store[k] = t
 	return true

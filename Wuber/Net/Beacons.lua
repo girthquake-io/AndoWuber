@@ -94,6 +94,7 @@ function W.HiddenByMe(key)
 	return key ~= nil and h[key] == true
 end
 
+-- (AndoWuber 0.2: W.MIN_PRICE is one copper, so no row is too low.)
 -- (3.0.1) The lowest fare is W.MIN_PRICE for everybody: whether this row asks less. Never in WUBER HOUR, which has a lower fare of
 -- its own. A row known from others' tables carries no mark of that hour: then the hour's price in that hour says enough.
 function Mod.tooLow(d)

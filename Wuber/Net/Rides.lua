@@ -1034,7 +1034,7 @@ local function heardAccept(addr, key, f)
 		-- here, so the fare stays whole (a row they still had names the whole fare)
 		r.price = price + gave
 	elseif price == 0 then r.price = 0 -- a ride the driver covers: nothing to pay
-	elseif price then r.price = clamp(price, 1, math.max(W.MIN_PRICE_HEARD, localInt(r.price) or W.MIN_PRICE_HEARD)) end
+	elseif price then r.price = clamp(price, 1, math.max(W.MIN_PRICE_HEARD, localInt(r.price) or 5000)) end
 	if again and due and (localInt(r.price) or 0) > due then r.price = due end
 	-- 2.9.1: A field 5 "1" = locked to WUBER HOUR at accept time (never read live clock or W.drivers during trade/pay)
 	r.wuberHour = (not r.crewRide and (f[5] == "1" or hour)) or nil

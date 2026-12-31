@@ -320,7 +320,7 @@ function W.AcceptRequest(id, eta, buyer, price, noCharge, wuberHour)
 		-- (the request keeps its asked price)
 	elseif charged then
 		-- (3.0.0) under the lowest fare: what is left of one paid in part before
-		charged = clamp(charged, charged > 0 and 1 or W.MIN_PRICE_HEARD, NETK.MAX_PRICE)
+		charged = clamp(charged, charged > 0 and 1 or 5000, NETK.MAX_PRICE)
 		if r then r.price = charged end
 	end
 	price = charged or (r and r.price)
